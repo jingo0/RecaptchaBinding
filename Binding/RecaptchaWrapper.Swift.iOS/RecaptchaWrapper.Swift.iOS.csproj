@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="SwiftBindings.Sdk/0.7.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <PackageId>RecaptchaWrapper.Swift.iOS</PackageId>
+    <PackageVersion>1.0.0</PackageVersion>
+    <Description>MAUI iOS bindings for Google reCAPTCHA Enterprise via a Swift dynamic wrapper</Description>
+    <!-- Generate XML doc comments from symbol graphs -->
+    <SwiftGenerateDocComments>true</SwiftGenerateDocComments>
+  </PropertyGroup>
+
+  <!-- The dynamic xcframework produced by build.sh -->
+  <ItemGroup>
+    <SwiftFramework Include="..\..\RecaptchaWrapper.xcframework" />
+  </ItemGroup>
+</Project>

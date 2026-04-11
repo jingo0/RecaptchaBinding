@@ -1,0 +1,10 @@
+# Swift / Xcode build artifacts
+.build/
+RecaptchaWrapper/.build/
+RecaptchaWrapper.xcframework/
+*.xcarchive/
+*.DS_Store
+
+# .NET build artifacts
+Binding/RecaptchaWrapper.Swift.iOS/bin/
+Binding/RecaptchaWrapper.Swift.iOS/obj/

@@ -1,0 +1,35 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecaptchaDemoApp", "..\RecaptchaDemoApp\RecaptchaDemoApp.csproj", "{CB16F9F9-95E9-A0DF-2FCD-5D46A76B9FD8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Binding", "Binding", "{076D0C98-A7DF-823F-36FD-2542E60937C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecaptchaWrapper.Swift.iOS", "Binding\RecaptchaWrapper.Swift.iOS\RecaptchaWrapper.Swift.iOS.csproj", "{89A627C4-C619-D0CF-4ABC-CEBAEC9310FA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CB16F9F9-95E9-A0DF-2FCD-5D46A76B9FD8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CB16F9F9-95E9-A0DF-2FCD-5D46A76B9FD8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CB16F9F9-95E9-A0DF-2FCD-5D46A76B9FD8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CB16F9F9-95E9-A0DF-2FCD-5D46A76B9FD8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89A627C4-C619-D0CF-4ABC-CEBAEC9310FA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89A627C4-C619-D0CF-4ABC-CEBAEC9310FA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89A627C4-C619-D0CF-4ABC-CEBAEC9310FA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89A627C4-C619-D0CF-4ABC-CEBAEC9310FA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{89A627C4-C619-D0CF-4ABC-CEBAEC9310FA} = {076D0C98-A7DF-823F-36FD-2542E60937C7}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E02844D9-002D-43B4-9399-421D921D4864}
+	EndGlobalSection
+EndGlobal
