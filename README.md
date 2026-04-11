@@ -5,15 +5,29 @@ A .NET binding for Google reCAPTCHA Enterprise on iOS, enabling use in .NET MAUI
 ## Architecture
 
 ```
-recaptcha-enterprise-mobile-sdk  (Google, via SPM)
-         ↓
-RecaptchaWrapper Swift package   (thin Swift wrapper)
-         ↓  build.sh
-RecaptchaWrapper.xcframework     (dynamic, fat: device + simulator)
-         ↓  SwiftBindings.Sdk
-RecaptchaWrapper.Swift.iOS       (auto-generated C# bindings DLL)
-         ↓  ProjectReference / NuGet
-Your MAUI app
+┌─────────────────────────────────────────────────────┐
+│       recaptcha-enterprise-mobile-sdk               │
+│              (Google, via SPM)                      │
+└──────────────────────┬──────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────┐
+│          RecaptchaWrapper Swift package             │
+│               (thin Swift wrapper)                  │
+└──────────────────────┬──────────────────────────────┘
+                       │  build.sh
+┌──────────────────────▼──────────────────────────────┐
+│           RecaptchaWrapper.xcframework              │
+│          (dynamic, fat: device + simulator)         │
+└──────────────────────┬──────────────────────────────┘
+                       │  SwiftBindings.Sdk
+┌──────────────────────▼──────────────────────────────┐
+│           RecaptchaWrapper.Swift.iOS                │
+│          (auto-generated C# bindings DLL)           │
+└──────────────────────┬──────────────────────────────┘
+                       │  ProjectReference / NuGet
+┌──────────────────────▼──────────────────────────────┐
+│                  Your MAUI app                      │
+└─────────────────────────────────────────────────────┘
 ```
 
 ## Prerequisites
