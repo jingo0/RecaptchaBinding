@@ -56,7 +56,13 @@ Binding/RecaptchaWrapper.Swift.iOS/bin/Release/net10.0-ios/
 
 ## Using in a MAUI App
 
-Reference the binding project directly:
+Install the package from NuGet:
+
+```bash
+dotnet add package RecaptchaWrapper.Swift.iOS
+```
+
+Or reference the binding project directly:
 
 ```xml
 <ProjectReference Include="..\RecaptchaBinding\Binding\RecaptchaWrapper.Swift.iOS\RecaptchaWrapper.Swift.iOS.csproj" />
@@ -75,8 +81,9 @@ var token  = await client.ExecuteAsync(action);
 
 | Dependency | Version |
 |---|---|
-| Google reCAPTCHA Enterprise Mobile SDK | `>= 18.7.0` |
-| SwiftBindings.Sdk | `0.7.0` |
+| Google reCAPTCHA Enterprise Mobile SDK | `>= 18.10.0` (resolved: 18.10.0) |
+| SwiftBindings.Sdk | `11.1.4` |
+| .NET SDK / Xcode | .NET 10 with Xcode 26.3 |
 | iOS target | `>= 15.0` |
 
 ## Maintenance
@@ -88,3 +95,21 @@ See [UPDATE_GUIDE.md](UPDATE_GUIDE.md) for detailed instructions on:
 - Modifying the Swift wrapper
 - Adapting to API changes in the generated bindings
 - Packaging as a NuGet for team distribution
+
+## Publishing to NuGet
+
+The `Build and pack` GitHub Actions workflow builds and packs on every push and pull request, and uploads the `.nupkg` as a build artifact. Pushing a tag such as `v1.0.0` also publishes that version to nuget.org with the `NUGET_API_KEY` repository secret.
+
+To publish from a Mac instead:
+
+```bash
+./build.sh
+cd Binding/RecaptchaWrapper.Swift.iOS
+dotnet pack -c Release -o ../../artifacts
+dotnet nuget push ../../artifacts/RecaptchaWrapper.Swift.iOS.1.0.0.nupkg \
+  --api-key <YOUR_NUGET_API_KEY> --source https://api.nuget.org/v3/index.json
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE). The package links the Google reCAPTCHA Enterprise SDK, which is Apache 2.0; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -1,0 +1,78 @@
+name: Build and pack
+
+# Builds the xcframework and the .NET binding on macOS, packs the NuGet package and
+# uploads it as a build artifact. Pushing a tag like v1.0.0 also publishes that
+# version to nuget.org, using the NUGET_API_KEY repository secret.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      # SwiftBindings.Sdk 11.x supports .NET 10 with Xcode 26.3.
+      - name: Select Xcode 26.3
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.107'
+
+      - name: Install the iOS workload
+        run: dotnet workload install ios --version 10.0.107
+
+      - name: Work out the package version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build xcframework and binding
+        run: DOTNET="$(command -v dotnet)" ./build.sh
+
+      - name: Pack
+        working-directory: Binding/RecaptchaWrapper.Swift.iOS
+        run: |
+          VERSION_ARG=""
+          if [ -n "${{ steps.version.outputs.version }}" ]; then
+            VERSION_ARG="-p:Version=${{ steps.version.outputs.version }}"
+          fi
+          dotnet pack -c Release -o "$GITHUB_WORKSPACE/artifacts" $VERSION_ARG
+
+      - name: Check the package contents
+        run: |
+          shopt -s nullglob
+          pkgs=(artifacts/*.nupkg)
+          [ ${#pkgs[@]} -eq 1 ] || { echo "::error::expected one .nupkg, found ${#pkgs[@]}"; exit 1; }
+          unzip -l "${pkgs[0]}"
+          unzip -l "${pkgs[0]}" | grep -q 'lib/net10.0-ios' || { echo "::error::no managed assembly in the package"; exit 1; }
+          unzip -l "${pkgs[0]}" | grep -q 'native/' || { echo "::error::no native framework in the package"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: artifacts/*.nupkg
+
+      - name: Publish to nuget.org
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          [ -n "$NUGET_API_KEY" ] || { echo "::error::NUGET_API_KEY secret is not set"; exit 1; }
+          dotnet nuget push artifacts/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
