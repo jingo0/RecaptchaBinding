@@ -27,9 +27,20 @@ jobs:
       - name: Select Xcode 26.3
         run: sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
 
+      # Install .NET 10 into its own folder: the runner's preinstalled .NET 11 workload
+      # manifests otherwise conflict with the .NET 10 workload install.
       - uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet10
         with:
           dotnet-version: '10.0.107'
+
+      - name: Use only the .NET 10 install
+        run: |
+          echo "DOTNET_MULTILEVEL_LOOKUP=0" >> "$GITHUB_ENV"
+          echo "DOTNET_ROOT=$RUNNER_TEMP/dotnet10" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/dotnet10" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/dotnet10/dotnet" --info | head -20
 
       - name: Install the iOS workload
         run: dotnet workload install ios --version 10.0.107
