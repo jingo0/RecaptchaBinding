@@ -185,6 +185,14 @@ Use this instead of a `ProjectReference` when sharing with a team or across repo
 
 ---
 
+## 7. Releasing to nuget.org
+
+1. Update `<Version>` in the binding csproj if you want it to match (CI uses the tag's version either way).
+2. Create a GitHub release with a new tag such as `v1.0.1` (or `1.0.1`) on `main`.
+3. The `Build and pack` workflow builds, packs and publishes that version through NuGet Trusted Publishing (policy: owner `jingo0`, repository `RecaptchaBinding`, workflow `build.yml`).
+
+---
+
 ## What to Commit
 
 | Path | Commit? |
