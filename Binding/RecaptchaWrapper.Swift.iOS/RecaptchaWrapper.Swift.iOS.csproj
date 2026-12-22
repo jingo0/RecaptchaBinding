@@ -1,13 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Project Sdk="SwiftBindings.Sdk/0.7.0">
+<Project Sdk="SwiftBindings.Sdk/11.1.4">
   <PropertyGroup>
     <TargetFramework>net10.0-ios</TargetFramework>
-    <PackageId>RecaptchaWrapper.Swift.iOS</PackageId>
-    <PackageVersion>1.0.0</PackageVersion>
-    <Description>MAUI iOS bindings for Google reCAPTCHA Enterprise via a Swift dynamic wrapper</Description>
     <!-- Generate XML doc comments from symbol graphs -->
     <SwiftGenerateDocComments>true</SwiftGenerateDocComments>
   </PropertyGroup>
+
+  <!-- NuGet package metadata. CI sets Version from the release tag (v1.2.3 -> 1.2.3). -->
+  <PropertyGroup>
+    <PackageId>RecaptchaWrapper.Swift.iOS</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Jinang Shah</Authors>
+    <Description>.NET for iOS and .NET MAUI bindings for the Google reCAPTCHA Enterprise iOS SDK, through a thin Swift wrapper. Create a client with your site key and get tokens to verify on your server.</Description>
+    <PackageTags>recaptcha;recaptcha-enterprise;captcha;ios;maui;dotnet-ios;swift;bindings</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/jingo0/RecaptchaBinding</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/jingo0/RecaptchaBinding</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
 
   <!-- The dynamic xcframework produced by build.sh -->
   <ItemGroup>

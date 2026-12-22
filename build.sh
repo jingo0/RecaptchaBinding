@@ -8,7 +8,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WRAPPER_DIR="$SCRIPT_DIR/RecaptchaWrapper"
 BUILD_DIR="$SCRIPT_DIR/.build"
 OUTPUT_XCF="$SCRIPT_DIR/RecaptchaWrapper.xcframework"
-DOTNET="/usr/local/share/dotnet/dotnet"
+# Override with DOTNET=/path/to/dotnet; defaults to dotnet on PATH, then the macOS install path.
+DOTNET="${DOTNET:-$(command -v dotnet || echo /usr/local/share/dotnet/dotnet)}"
 
 # Each archive gets its own DerivedData dir — sharing one causes the second
 # archive pass to overwrite the first's swiftmodule intermediates.
@@ -91,4 +92,4 @@ cd "$SCRIPT_DIR/Binding/RecaptchaWrapper.Swift.iOS"
 
 echo ""
 echo "Done. Binding DLL: $SCRIPT_DIR/Binding/RecaptchaWrapper.Swift.iOS/bin/Release/net10.0-ios/"
-echo "To pack: $DOTNET pack"
+echo "To pack: (cd Binding/RecaptchaWrapper.Swift.iOS && $DOTNET pack -c Release -o ../../artifacts)"

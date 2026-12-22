@@ -17,7 +17,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/GoogleCloudPlatform/recaptcha-enterprise-mobile-sdk",
-            .upToNextMajor(from: "18.7.0")
+            .upToNextMajor(from: "18.10.0")
         )
     ],
     targets: [

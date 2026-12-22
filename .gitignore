@@ -8,3 +8,6 @@ RecaptchaWrapper.xcframework/
 # .NET build artifacts
 Binding/RecaptchaWrapper.Swift.iOS/bin/
 Binding/RecaptchaWrapper.Swift.iOS/obj/
+
+# NuGet packages
+artifacts/

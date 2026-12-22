@@ -23,7 +23,7 @@ Run this whenever Google ships a new SDK release.
 1. Open `RecaptchaWrapper/Package.swift` and update the version floor:
    ```swift
    // Before
-   .upToNextMajor(from: "18.7.0")
+   .upToNextMajor(from: "18.10.0")
 
    // After — set to the new minimum version
    .upToNextMajor(from: "18.x.0")
@@ -52,12 +52,12 @@ Run this when a new version of the dotnet Swift bindings toolchain is released.
 
 1. Check the current version in `Binding/RecaptchaWrapper.Swift.iOS/RecaptchaWrapper.Swift.iOS.csproj`:
    ```xml
-   <Project Sdk="SwiftBindings.Sdk/0.7.0">
+   <Project Sdk="SwiftBindings.Sdk/11.1.4">
    ```
 
 2. Update to the new version number:
    ```xml
-   <Project Sdk="SwiftBindings.Sdk/0.x.0">
+   <Project Sdk="SwiftBindings.Sdk/11.x.y">
    ```
 
 3. Rebuild:
