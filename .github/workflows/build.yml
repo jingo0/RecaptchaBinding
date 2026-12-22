@@ -1,14 +1,14 @@
 name: Build and pack
 
 # Builds the xcframework and the .NET binding on macOS, packs the NuGet package and
-# uploads it as a build artifact. Pushing a tag like v1.0.0 also publishes that
+# uploads it as a build artifact. Pushing a tag like v1.0.0 or 1.0.0 also publishes that
 # version to nuget.org through NuGet Trusted Publishing (no stored API key). Needs a
 # Trusted Publishing policy on nuget.org for this repo and build.yml.
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*', '[0-9]*']
   pull_request:
   workflow_dispatch:
 
@@ -52,8 +52,9 @@ jobs:
       - name: Work out the package version
         id: version
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
           else
             echo "version=" >> "$GITHUB_OUTPUT"
           fi
@@ -86,12 +87,12 @@ jobs:
 
       # Trades GitHub's identity token for a nuget.org API key that lasts one hour.
       - name: NuGet login
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/')
         uses: NuGet/login@v1
         id: nuget-login
         with:
           user: jingo0  # nuget.org username; not secret
 
       - name: Publish to nuget.org
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/')
         run: dotnet nuget push artifacts/*.nupkg --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

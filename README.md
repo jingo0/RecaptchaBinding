@@ -1,115 +1,54 @@
-# RecaptchaBinding
+# RecaptchaWrapper.Swift.iOS
 
-A .NET binding for Google reCAPTCHA Enterprise on iOS, enabling use in .NET MAUI apps via a thin Swift wrapper and auto-generated C# bindings.
+[![NuGet](https://img.shields.io/nuget/v/RecaptchaWrapper.Swift.iOS.svg)](https://www.nuget.org/packages/RecaptchaWrapper.Swift.iOS)
+[![Build](https://github.com/jingo0/RecaptchaBinding/actions/workflows/build.yml/badge.svg)](https://github.com/jingo0/RecaptchaBinding/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Architecture
+.NET for iOS and .NET MAUI bindings for the [Google reCAPTCHA Enterprise iOS SDK](https://github.com/GoogleCloudPlatform/recaptcha-enterprise-mobile-sdk).
 
-```
-┌─────────────────────────────────────────────────────┐
-│       recaptcha-enterprise-mobile-sdk               │
-│              (Google, via SPM)                      │
-└──────────────────────┬──────────────────────────────┘
-                       │
-┌──────────────────────▼──────────────────────────────┐
-│          RecaptchaWrapper Swift package             │
-│               (thin Swift wrapper)                  │
-└──────────────────────┬──────────────────────────────┘
-                       │  build.sh
-┌──────────────────────▼──────────────────────────────┐
-│           RecaptchaWrapper.xcframework              │
-│          (dynamic, fat: device + simulator)         │
-└──────────────────────┬──────────────────────────────┘
-                       │  SwiftBindings.Sdk
-┌──────────────────────▼──────────────────────────────┐
-│           RecaptchaWrapper.Swift.iOS                │
-│          (auto-generated C# bindings DLL)           │
-└──────────────────────┬──────────────────────────────┘
-                       │  ProjectReference / NuGet
-┌──────────────────────▼──────────────────────────────┐
-│                  Your MAUI app                      │
-└─────────────────────────────────────────────────────┘
-```
+## Requirements
 
-## Prerequisites
+- .NET 10 with the iOS workload (`net10.0-ios`)
+- iOS 15.0 or later
+- A reCAPTCHA Enterprise site key for iOS
 
-- macOS with Xcode and command-line tools installed
-- .NET iOS workload:
-  ```bash
-  sudo /usr/local/share/dotnet/dotnet workload install ios
-  ```
-
-## Getting Started
-
-```bash
-git clone https://github.com/jingo0/RecaptchaBinding.git
-cd RecaptchaBinding
-chmod +x build.sh
-./build.sh
-```
-
-The build script handles everything: SPM resolution, both xcframework slices (device + simulator), swiftmodule installation, and C# binding generation.
-
-The output DLL is written to:
-```
-Binding/RecaptchaWrapper.Swift.iOS/bin/Release/net10.0-ios/
-```
-
-## Using in a MAUI App
-
-Install the package from NuGet:
+## Installation
 
 ```bash
 dotnet add package RecaptchaWrapper.Swift.iOS
 ```
 
-Or reference the binding project directly:
+In a multi-targeted MAUI project, reference it for iOS only:
 
 ```xml
-<ProjectReference Include="..\RecaptchaBinding\Binding\RecaptchaWrapper.Swift.iOS\RecaptchaWrapper.Swift.iOS.csproj" />
+<ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
+  <PackageReference Include="RecaptchaWrapper.Swift.iOS" Version="1.0.0" />
+</ItemGroup>
 ```
 
-Then call reCAPTCHA from your iOS code:
+## Usage
 
 ```csharp
 #if IOS
-var client = await RecaptchaWrapper.RecaptchaService.CreateClientAsync(siteKey);
-var token  = await client.ExecuteAsync(action);
+var client = await RecaptchaWrapper.RecaptchaService.CreateClientAsync("YOUR_SITE_KEY");
+var token = await client.ExecuteAsync("login");
 #endif
 ```
 
-## Dependencies
+Create the client once and reuse it. Send the token to your backend and verify it with the reCAPTCHA Enterprise assessment API.
 
-| Dependency | Version |
-|---|---|
-| Google reCAPTCHA Enterprise Mobile SDK | `>= 18.10.0` (resolved: 18.10.0) |
-| SwiftBindings.Sdk | `11.1.4` |
-| .NET SDK / Xcode | .NET 10 with Xcode 26.3 |
-| iOS target | `>= 15.0` |
+## Building from source
 
-## Maintenance
-
-See [UPDATE_GUIDE.md](UPDATE_GUIDE.md) for detailed instructions on:
-
-- Updating the Google reCAPTCHA Enterprise SDK
-- Updating SwiftBindings.Sdk
-- Modifying the Swift wrapper
-- Adapting to API changes in the generated bindings
-- Packaging as a NuGet for team distribution
-
-## Publishing to NuGet
-
-The `Build and pack` GitHub Actions workflow builds and packs on every push and pull request, and uploads the `.nupkg` as a build artifact. Pushing a tag such as `v1.0.0` also publishes that version to nuget.org through NuGet Trusted Publishing. That needs a Trusted Publishing policy on nuget.org (owner `jingo0`, repository `RecaptchaBinding`, workflow `build.yml`).
-
-To publish from a Mac instead:
+Requires macOS with Xcode 26.3 and the .NET 10 iOS workload.
 
 ```bash
 ./build.sh
 cd Binding/RecaptchaWrapper.Swift.iOS
 dotnet pack -c Release -o ../../artifacts
-dotnet nuget push ../../artifacts/RecaptchaWrapper.Swift.iOS.1.0.0.nupkg \
-  --api-key <YOUR_NUGET_API_KEY> --source https://api.nuget.org/v3/index.json
 ```
+
+See [UPDATE_GUIDE.md](UPDATE_GUIDE.md) for updating the Google SDK or the bindings toolchain.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The package links the Google reCAPTCHA Enterprise SDK, which is Apache 2.0; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+MIT. The package includes the Google reCAPTCHA Enterprise SDK, licensed under Apache 2.0. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
