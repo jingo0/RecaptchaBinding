@@ -98,7 +98,7 @@ See [UPDATE_GUIDE.md](UPDATE_GUIDE.md) for detailed instructions on:
 
 ## Publishing to NuGet
 
-The `Build and pack` GitHub Actions workflow builds and packs on every push and pull request, and uploads the `.nupkg` as a build artifact. Pushing a tag such as `v1.0.0` also publishes that version to nuget.org with the `NUGET_API_KEY` repository secret.
+The `Build and pack` GitHub Actions workflow builds and packs on every push and pull request, and uploads the `.nupkg` as a build artifact. Pushing a tag such as `v1.0.0` also publishes that version to nuget.org through NuGet Trusted Publishing. That needs a Trusted Publishing policy on nuget.org (owner `jingo0`, repository `RecaptchaBinding`, workflow `build.yml`) and a `NUGET_USER` repository secret with your nuget.org username.
 
 To publish from a Mac instead:
 
