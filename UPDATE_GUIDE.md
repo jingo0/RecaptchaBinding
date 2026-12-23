@@ -190,6 +190,7 @@ Use this instead of a `ProjectReference` when sharing with a team or across repo
 1. Update `<Version>` in the binding csproj if you want it to match (CI uses the tag's version either way).
 2. Create a GitHub release with a new tag such as `v1.0.1` (or `1.0.1`) on `main`.
 3. The `Build and pack` workflow builds, packs and publishes that version through NuGet Trusted Publishing (policy: owner `jingo0`, repository `RecaptchaBinding`, workflow `build.yml`).
+4. If GitHub has no free macOS runner and the build is cancelled before it starts, the `Retry dropped builds` workflow re-runs it, up to 3 times. A build that fails after starting is not retried; fix it and re-run it from the Actions tab.
 
 ---
 

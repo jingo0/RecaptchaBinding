@@ -4,7 +4,9 @@
 [![Build](https://github.com/jingo0/RecaptchaBinding/actions/workflows/build.yml/badge.svg)](https://github.com/jingo0/RecaptchaBinding/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-.NET for iOS and .NET MAUI bindings for the [Google reCAPTCHA Enterprise iOS SDK](https://github.com/GoogleCloudPlatform/recaptcha-enterprise-mobile-sdk).
+Add Google reCAPTCHA Enterprise to your .NET MAUI or .NET for iOS app. This package binds Google's [reCAPTCHA Enterprise iOS SDK](https://github.com/GoogleCloudPlatform/recaptcha-enterprise-mobile-sdk) and includes it, so one `dotnet add package` is all you need to get reCAPTCHA tokens for login, signup or your own actions.
+
+iOS only for now; Android is not supported yet.
 
 ## Requirements
 

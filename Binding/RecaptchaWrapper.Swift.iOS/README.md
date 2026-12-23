@@ -1,6 +1,8 @@
 # RecaptchaWrapper.Swift.iOS
 
-.NET for iOS and .NET MAUI bindings for the [Google reCAPTCHA Enterprise iOS SDK](https://github.com/GoogleCloudPlatform/recaptcha-enterprise-mobile-sdk), through a thin Swift wrapper. The Google SDK is linked into the package, so there is nothing else to install.
+Google reCAPTCHA Enterprise for .NET MAUI and .NET for iOS apps. This package binds Google's [reCAPTCHA Enterprise iOS SDK](https://github.com/GoogleCloudPlatform/recaptcha-enterprise-mobile-sdk) through a thin Swift wrapper. The Google SDK is linked into the package, so there is nothing else to install.
+
+iOS only for now; Android is not supported yet.
 
 ## Requirements
 
