@@ -11,8 +11,9 @@
     <PackageId>RecaptchaWrapper.Swift.iOS</PackageId>
     <Version>1.1.0</Version>
     <Authors>Jinang Shah</Authors>
-    <Description>.NET for iOS and .NET MAUI bindings for the Google reCAPTCHA Enterprise iOS SDK, through a thin Swift wrapper. Create a client with your site key and get tokens to verify on your server.</Description>
-    <PackageTags>recaptcha;recaptcha-enterprise;captcha;ios;maui;dotnet-ios;swift;bindings</PackageTags>
+    <Title>Google reCAPTCHA Enterprise for .NET MAUI and iOS</Title>
+    <Description>Google reCAPTCHA Enterprise for .NET MAUI and .NET for iOS apps. Bindings for Google's reCAPTCHA Enterprise iOS SDK, which is included in the package, so there is nothing else to install. Create a client with your site key, get a token for login, signup or your own action, and verify it on your server. iOS only (net10.0-ios, iOS 15 or later).</Description>
+    <PackageTags>recaptcha;recaptcha-enterprise;google-recaptcha;captcha;bot-protection;fraud-prevention;maui;dotnet-maui;net-maui;ios;dotnet-ios;net-ios;swift;bindings</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/jingo0/RecaptchaBinding</PackageProjectUrl>
     <RepositoryUrl>https://github.com/jingo0/RecaptchaBinding</RepositoryUrl>

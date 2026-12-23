@@ -1,0 +1,77 @@
+name: Retry dropped builds
+
+# GitHub's macOS runners are sometimes all busy, and a queued build job is then cancelled
+# before any step runs. When that happens to a build started by a push (a release tag or
+# main), this re-runs it, up to 3 extra attempts. It only retries jobs that never got a
+# runner, so a real build failure is not retried. A re-run builds the same commit and tag,
+# and nothing was pushed in the dropped attempt, so a version can't be published twice
+# (the push also uses --skip-duplicate).
+
+on:
+  workflow_run:
+    workflows: ["Build and pack"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      contains(fromJSON('["failure", "cancelled", "timed_out"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      MAX_ATTEMPTS: '4'  # the first attempt plus 3 retries
+    steps:
+      - name: Re-run while the build job never got a runner
+        run: |
+          set -euo pipefail
+          while true; do
+            run=$(gh api "repos/$REPO/actions/runs/$RUN_ID")
+            status=$(jq -r .status <<<"$run")
+            attempt=$(jq -r .run_attempt <<<"$run")
+            conclusion=$(jq -r .conclusion <<<"$run")
+
+            if [ "$status" != "completed" ]; then
+              echo "Attempt $attempt is $status, waiting."
+              sleep 60
+              continue
+            fi
+
+            if [ "$conclusion" = "success" ]; then
+              echo "Attempt $attempt succeeded."
+              exit 0
+            fi
+
+            # A dropped job has no runner and ran no steps.
+            dropped=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$attempt/jobs" \
+              --jq '[.jobs[] | select(.conclusion != "success" and (.runner_name // "") == "" and (.steps | length) == 0)] | length')
+            if [ "$dropped" -eq 0 ]; then
+              echo "Attempt $attempt ended $conclusion after running, so it is a real failure. Not retrying."
+              exit 0
+            fi
+
+            if [ "$attempt" -ge "$MAX_ATTEMPTS" ]; then
+              echo "::error::The build never got a macOS runner after $attempt attempts. Re-run it by hand."
+              exit 1
+            fi
+
+            echo "Attempt $attempt never got a runner. Starting attempt $((attempt + 1))."
+            gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+            # Wait for GitHub to register the new attempt before checking again.
+            for _ in $(seq 1 30); do
+              sleep 10
+              now=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_attempt)
+              [ "$now" -gt "$attempt" ] && break
+            done
+          done
