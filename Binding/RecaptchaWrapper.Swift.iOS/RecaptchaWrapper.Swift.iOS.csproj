@@ -9,7 +9,7 @@
   <!-- NuGet package metadata. CI sets Version from the release tag (v1.2.3 -> 1.2.3). -->
   <PropertyGroup>
     <PackageId>RecaptchaWrapper.Swift.iOS</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>Jinang Shah</Authors>
     <Description>.NET for iOS and .NET MAUI bindings for the Google reCAPTCHA Enterprise iOS SDK, through a thin Swift wrapper. Create a client with your site key and get tokens to verify on your server.</Description>
     <PackageTags>recaptcha;recaptcha-enterprise;captcha;ios;maui;dotnet-ios;swift;bindings</PackageTags>
@@ -18,10 +18,13 @@
     <RepositoryUrl>https://github.com/jingo0/RecaptchaBinding</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReleaseNotes>1.1.0: Adds ExecuteAsync overloads for Google's predefined actions (RecaptchaStandardAction.Login and Signup). reCAPTCHA failures now throw SwiftException with the message "reCAPTCHA error &lt;code&gt;: &lt;message&gt;", where code is Google's RecaptchaErrorCode. Adds a package icon.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="icon.png" Pack="true" PackagePath="/" />
     <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
