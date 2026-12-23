@@ -22,7 +22,7 @@ In a multi-targeted MAUI project, reference it for iOS only:
 
 ```xml
 <ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
-  <PackageReference Include="RecaptchaWrapper.Swift.iOS" Version="1.0.0" />
+  <PackageReference Include="RecaptchaWrapper.Swift.iOS" Version="1.1.0" />
 </ItemGroup>
 ```
 
@@ -31,11 +31,13 @@ In a multi-targeted MAUI project, reference it for iOS only:
 ```csharp
 #if IOS
 var client = await RecaptchaWrapper.RecaptchaService.CreateClientAsync("YOUR_SITE_KEY");
-var token = await client.ExecuteAsync("login");
+var token = await client.ExecuteAsync(RecaptchaWrapper.RecaptchaStandardAction.Login);
 #endif
 ```
 
 Create the client once and reuse it. Send the token to your backend and verify it with the reCAPTCHA Enterprise assessment API.
+
+The [package README](Binding/RecaptchaWrapper.Swift.iOS/README.md) covers custom action names, timeouts, the errors each call can throw, and a full MAUI login page.
 
 ## Building from source
 
