@@ -37,7 +37,7 @@ var token = await client.ExecuteAsync(RecaptchaWrapper.RecaptchaStandardAction.L
 #endif
 ```
 
-Create the client once and reuse it. Send the token to your backend and verify it with the reCAPTCHA Enterprise assessment API.
+Create the client once and reuse it. Send the token to your backend and verify it with the reCAPTCHA Enterprise assessment API; the package README has [a server-side example](Binding/RecaptchaWrapper.Swift.iOS/README.md#verify-the-token-on-your-server).
 
 The [package README](Binding/RecaptchaWrapper.Swift.iOS/README.md) covers custom action names, timeouts, the errors each call can throw, and a full MAUI login page.
 
