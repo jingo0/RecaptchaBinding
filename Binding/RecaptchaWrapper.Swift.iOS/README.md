@@ -43,7 +43,7 @@ var timedToken = await client.ExecuteAsync(RecaptchaStandardAction.Signup, 10000
 #endif
 ```
 
-Send the token to your server and verify it there with the reCAPTCHA Enterprise assessment API. Create the client once, as early as you can, and reuse it.
+Send the token to your server and verify it there with the reCAPTCHA Enterprise assessment API (see [Verify the token on your server](#verify-the-token-on-your-server)). Create the client once, as early as you can, and reuse it.
 
 ## Errors
 
@@ -140,6 +140,81 @@ public partial class LoginPage : ContentPage
         throw new NotImplementedException("Send these to your server.");
 }
 ```
+
+## Verify the token on your server
+
+A token on its own proves nothing. Your server sends it to Google, which returns an assessment: whether the token is valid, which action it was made for, and a risk score. Do this on your server, never in the app. Creating an assessment needs Google Cloud credentials (a service account), and anything shipped in the app can be pulled out and used to forge assessments.
+
+Each token works once and expires after two minutes, so get a fresh one with `ExecuteAsync` right before each request.
+
+On the server, add Google's client library:
+
+```bash
+dotnet add package Google.Cloud.RecaptchaEnterprise.V1
+```
+
+A minimal ASP.NET Core endpoint that checks the login token from the MAUI example above:
+
+```csharp
+using Google.Api.Gax.ResourceNames;
+using Google.Cloud.RecaptchaEnterprise.V1;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton(_ => RecaptchaEnterpriseServiceClient.Create());
+var app = builder.Build();
+
+const string ProjectId = "your-google-cloud-project-id";
+const string SiteKey = "YOUR_SITE_KEY"; // the same iOS key the app uses
+const float MinScore = 0.5f;
+
+app.MapPost("/login", async (LoginRequest login, HttpContext http, RecaptchaEnterpriseServiceClient recaptcha) =>
+{
+    if (string.IsNullOrEmpty(login.RecaptchaToken))
+        return Results.BadRequest();
+
+    var assessment = await recaptcha.CreateAssessmentAsync(new CreateAssessmentRequest
+    {
+        ParentAsProjectName = ProjectName.FromProject(ProjectId),
+        Assessment = new Assessment
+        {
+            Event = new Event
+            {
+                Token = login.RecaptchaToken,
+                SiteKey = SiteKey,
+                ExpectedAction = "login",
+                UserIpAddress = http.Connection.RemoteIpAddress?.ToString() ?? "",
+                UserAgent = http.Request.Headers.UserAgent.ToString(),
+            },
+        },
+    });
+
+    var token = assessment.TokenProperties;
+    if (!token.Valid)
+        return Results.Unauthorized(); // token.InvalidReason says why (expired, duplicate, malformed...)
+
+    if (!string.Equals(token.Action, "login", StringComparison.OrdinalIgnoreCase))
+        return Results.Unauthorized(); // token was made for a different action
+
+    if (assessment.RiskAnalysis.Score < MinScore)
+        return Results.Unauthorized(); // likely a bot; or ask for an extra check instead
+
+    // Check the email and password and sign the user in here.
+    return Results.Ok();
+});
+
+app.Run();
+
+record LoginRequest(string Email, string Password, string? RecaptchaToken);
+```
+
+Notes:
+
+- **Credentials:** `RecaptchaEnterpriseServiceClient.Create()` uses Application Default Credentials. On Google Cloud, attach a service account to your server. Elsewhere, use Workload Identity Federation. Locally, `gcloud auth application-default login` works. The account needs the reCAPTCHA Enterprise Agent role (`roles/recaptchaenterprise.agent`).
+- **Actions:** `RecaptchaStandardAction.Login` and `RecaptchaStandardAction.Signup` arrive as `login` and `signup`; a custom action arrives as the name you passed. Action names aren't case-sensitive, so compare them that way.
+- **Score:** scores run from 0.0 (likely a bot) to 1.0 (likely a person). Google gives no fixed threshold; start around 0.5 and adjust from the scores you see. A new key can return scores that don't mean much yet, so wait about 48 hours before acting on them.
+- **Bundle ID:** `assessment.TokenProperties.IosBundleId` holds the app the token came from, if you want to check that too.
+
+Google's guide: [Create assessments for mobile applications](https://docs.cloud.google.com/recaptcha/docs/create-assessment-mobile). The .NET library reference: [Google.Cloud.RecaptchaEnterprise.V1](https://docs.cloud.google.com/dotnet/docs/reference/Google.Cloud.RecaptchaEnterprise.V1/latest).
 
 ## License
 
