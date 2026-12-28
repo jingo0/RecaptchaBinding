@@ -1,0 +1,91 @@
+name: Check for a new reCAPTCHA SDK
+
+# Once a week, compares the Google reCAPTCHA Enterprise iOS SDK version pinned in
+# RecaptchaWrapper/Package.resolved with Google's newest release tag. When Google has a
+# newer one, it raises the floor in Package.swift, updates the pin in Package.resolved,
+# opens a PR and starts "Build and pack" on that branch, so the PR shows whether the
+# binding still builds. Needs "Allow GitHub Actions to create and approve pull requests"
+# turned on in Settings > Actions > General.
+
+on:
+  schedule:
+    - cron: '0 14 * * 1'  # Mondays, 14:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write  # to start build.yml on the new branch
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SDK_REPO: https://github.com/GoogleCloudPlatform/recaptcha-enterprise-mobile-sdk
+      RESOLVED: RecaptchaWrapper/Package.resolved
+      MANIFEST: RecaptchaWrapper/Package.swift
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare pinned and latest versions
+        id: versions
+        run: |
+          set -euo pipefail
+          current=$(jq -r '.pins[] | select(.identity == "recaptcha-enterprise-mobile-sdk") | .state.version' "$RESOLVED")
+          # Release tags only (18.10.0), not betas or the CocoaPods-* tags.
+          latest=$(git ls-remote --tags --refs "$SDK_REPO" | awk -F/ '{print $3}' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          [ -n "$current" ] && [ -n "$latest" ] || { echo "::error::could not read versions (pinned '$current', latest '$latest')"; exit 1; }
+          echo "Pinned $current, latest $latest"
+          newer=false
+          if [ "$latest" != "$current" ] && [ "$(printf '%s\n' "$current" "$latest" | sort -V | tail -1)" = "$latest" ]; then
+            newer=true
+          fi
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "newer=$newer" >> "$GITHUB_OUTPUT"
+
+      - name: Bump the SDK and open a PR
+        if: steps.versions.outputs.newer == 'true'
+        env:
+          CURRENT: ${{ steps.versions.outputs.current }}
+          LATEST: ${{ steps.versions.outputs.latest }}
+        run: |
+          set -euo pipefail
+          branch="sdk-update/$LATEST"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "Branch $branch already exists, so a PR for $LATEST was already opened."
+            exit 0
+          fi
+
+          # Commit of the release tag (the peeled commit if the tag is annotated).
+          revision=$(git ls-remote "$SDK_REPO" "refs/tags/$LATEST" "refs/tags/$LATEST^{}" | tail -1 | cut -f1)
+
+          sed -i -E "s/(\.upToNextMajor\(from: \")[0-9.]+(\"\))/\1$LATEST\2/" "$MANIFEST"
+          grep -q "from: \"$LATEST\"" "$MANIFEST" || { echo "::error::could not update $MANIFEST"; exit 1; }
+          # Edit the two lines in place so the file keeps Xcode's formatting.
+          sed -i -E "/\"identity\" : \"recaptcha-enterprise-mobile-sdk\"/,/}/ {
+            s/(\"revision\" : \")[0-9a-f]+/\1$revision/
+            s/(\"version\" : \")[^\"]+/\1$LATEST/
+          }" "$RESOLVED"
+          jq -e --arg v "$LATEST" --arg r "$revision" \
+            '.pins[] | select(.identity == "recaptcha-enterprise-mobile-sdk") | .state.version == $v and .state.revision == $r' \
+            "$RESOLVED" >/dev/null || { echo "::error::could not update $RESOLVED"; exit 1; }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "Update reCAPTCHA Enterprise iOS SDK to $LATEST"
+          git push origin "$branch"
+
+          body="Google released reCAPTCHA Enterprise iOS SDK $LATEST (pinned was $CURRENT).
+
+          This raises the floor in Package.swift and the pin in Package.resolved. The \"Build and pack\" run on this branch shows whether the binding still builds. If Google's SDK now needs a newer RecaptchaInterop, run ./build.sh on your Mac and commit the updated Package.resolved.
+
+          Release notes: $SDK_REPO/releases/tag/$LATEST"
+          gh pr create --base main --head "$branch" \
+            --title "Update reCAPTCHA Enterprise iOS SDK to $LATEST" \
+            --body "$body"
+
+          # A PR opened with GITHUB_TOKEN doesn't start other workflows, but a dispatch does.
+          gh workflow run build.yml --ref "$branch"
