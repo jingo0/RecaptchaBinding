@@ -18,7 +18,7 @@ Your MAUI app
 
 ## 1. Updating the Google reCAPTCHA Enterprise SDK
 
-Run this whenever Google ships a new SDK release.
+Run this whenever Google ships a new SDK release. The weekly `Check for a new reCAPTCHA SDK` workflow does step 1 for you: when Google tags a newer release, it opens a PR that bumps `Package.swift` and `Package.resolved` and starts a build on it.
 
 1. Open `RecaptchaWrapper/Package.swift` and update the version floor:
    ```swift
